@@ -253,6 +253,38 @@ body {
   border-radius: 12px;
 }
 
+/* Form Grid System */
+.row-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.input-group.half {
+  width: calc(50% - 8px);
+}
+
+.input-group.third {
+  width: calc(33.33% - 10px);
+}
+
+.advanced-options {
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.advanced-options summary {
+  cursor: pointer;
+  color: var(--accent-color);
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
 /* Extended Info Grid */
 .extended-grid {
   display: grid;
@@ -288,6 +320,21 @@ body {
 .details-list strong {
   color: var(--accent-color);
   margin-right: 10px;
+}
+
+/* Charts */
+.chart-container {
+  max-width: 100%;
+  overflow: hidden;
+  background: white;
+  /* SVG often needs light background or specific styling */
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.chart-container svg {
+  width: 100%;
+  height: auto;
 }
 
 /* Compatibility Box */

@@ -4,8 +4,8 @@ import { getZodiacSign, ZODIAC_SIGNS } from '../utils/zodiac';
 const Result = ({ data, onReset }) => {
     const [sign, setSign] = useState(null);
     const [signData, setSignData] = useState(null);
-    const [dailyHoroscope, setDailyHoroscope] = useState(null);
-    const [loadingHoroscope, setLoadingHoroscope] = useState(false);
+    const [chartSvg, setChartSvg] = useState(null);
+    const [loadingChart, setLoadingChart] = useState(false);
 
     useEffect(() => {
         if (data.dob) {
@@ -16,21 +16,50 @@ const Result = ({ data, onReset }) => {
     }, [data.dob]);
 
     useEffect(() => {
-        if (sign) {
-            setLoadingHoroscope(true);
-            fetch(`https://horoscope-app-api.vercel.app/api/v1/get-horoscope/daily?sign=${sign.toLowerCase()}&day=today`)
+        if (data.dob && data.time && data.latitude && data.longitude) {
+            setLoadingChart(true);
+            const [year, month, day] = data.dob.split('-').map(Number);
+            const [hours, minutes] = data.time.split(':').map(Number);
+
+            const payload = {
+                year,
+                month,
+                date: day,
+                hours,
+                minutes,
+                seconds: 0,
+                latitude: parseFloat(data.latitude),
+                longitude: parseFloat(data.longitude),
+                timezone: parseFloat(data.timezone),
+                config: {
+                    observation_point: "topocentric",
+                    ayanamsha: "lahiri"
+                }
+            };
+
+            fetch('https://json.freeastrologyapi.com/horoscope-chart-svg-code', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': 'aOqlPi6Y991BOtYD18Wy59Vt82cse6hG3pqg8Vf4'
+                },
+                body: JSON.stringify(payload)
+            })
                 .then(res => res.json())
-                .then(data => {
-                    setDailyHoroscope(data.data.horoscope_data);
-                    setLoadingHoroscope(false);
+                .then(result => {
+                    if (result.statusCode === 200) {
+                        setChartSvg(result.data); // The API returns the SVG string in data
+                    } else {
+                        console.error("API Error", result);
+                    }
+                    setLoadingChart(false);
                 })
                 .catch(err => {
-                    console.error("Failed to fetch horoscope", err);
-                    setLoadingHoroscope(false);
-                    setDailyHoroscope("Üzr istəyirik, gündəlik proqnozu yükləmək mümkün olmadı.");
+                    console.error("Failed to fetch chart", err);
+                    setLoadingChart(false);
                 });
         }
-    }, [sign]);
+    }, [data]);
 
     if (!sign || !signData) return null;
 
@@ -67,6 +96,7 @@ const Result = ({ data, onReset }) => {
             <div className="section details-section">
                 <h3>Detallı Məlumat</h3>
                 <ul className="details-list">
+                    {/* ... keeping the same list as before ... */}
                     <li><strong>Uğurlu Gün:</strong> {signData.luckyDay}</li>
                     <li><strong>Uğurlu Rəqəm:</strong> {signData.luckyNumber}</li>
                     <li><strong>Uğurlu Daş:</strong> {signData.luckyStone}</li>
@@ -90,18 +120,20 @@ const Result = ({ data, onReset }) => {
                 </div>
             </div>
 
+            <div className="section chart-section">
+                <h3>Doğum Xəritəniz</h3>
+                {loadingChart ? (
+                    <p className="loading-text">Xəritə hazırlanır...</p>
+                ) : chartSvg ? (
+                    <div className="chart-container" dangerouslySetInnerHTML={{ __html: chartSvg }} />
+                ) : (
+                    <p className="loading-text">Xəritəni yükləmək mümkün olmadı.</p>
+                )}
+            </div>
+
             <div className="section fortune-section">
                 <h3>Sizi Nə Gözləyir (Ümumi)</h3>
                 <p className="fortune-text">"{signData.fortune}"</p>
-            </div>
-
-            <div className="section daily-section">
-                <h3>Gündəlik Bürclər (API - İngiliscə)</h3>
-                {loadingHoroscope ? (
-                    <p className="loading-text">Ulduzlar oxunur...</p>
-                ) : (
-                    <p className="daily-text">{dailyHoroscope}</p>
-                )}
             </div>
 
             <button onClick={onReset} className="reset-btn">
